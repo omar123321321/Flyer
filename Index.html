@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Tap Flyer</title>
+  <style>
+    body { margin: 0; background: #121212; overflow: hidden; font-family: sans-serif; touch-action: manipulation; }
+    canvas { display: block; margin: 0 auto; background: #1e1e2f; }
+  </style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+c.width = window.innerWidth; c.height = window.innerHeight;
+
+let y = c.height / 2, vy = 0, score = 0, over = false, pipes = [], frame = 0;
+
+function tap() {
+  if (over) { y = c.height / 2; vy = 0; score = 0; pipes = []; frame = 0; over = false; loop(); return; }
+  vy = -8;
+}
+window.addEventListener('touchstart', tap);
+window.addEventListener('mousedown', tap);
+
+function loop() {
+  ctx.clearRect(0, 0, c.width, c.height);
+  vy += 0.45; y += vy;
+  if (y < 0 || y > c.height - 30) over = true;
+
+  ctx.fillStyle = '#00f5d4';
+  ctx.fillRect(60, y, 30, 30);
+
+  if (frame % 95 === 0) {
+    let gap = 150, topH = 60 + Math.random() * (c.height - gap - 120);
+    pipes.push({ x: c.width, top: topH, bottom: topH + gap, passed: false });
+  }
+  ctx.fillStyle = '#f15bb5';
+  pipes.forEach(p => {
+    p.x -= 3.5;
+    ctx.fillRect(p.x, 0, 45, p.top);
+    ctx.fillRect(p.x, p.bottom, 45, c.height - p.bottom);
+    if (60 < p.x + 45 && 90 > p.x && (y < p.top || y + 30 > p.bottom)) over = true;
+    if (!p.passed && p.x + 45 < 60) { score++; p.passed = true; }
+  });
+
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 28px sans-serif';
+  ctx.fillText('Score: ' + score, 20, 45);
+
+  if (over) {
+    ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+    ctx.fillText('Game Over! Score: ' + score, c.width / 2, c.height / 2);
+    ctx.font = '18px sans-serif';
+    ctx.fillText('Tap screen to play again', c.width / 2, c.height / 2 + 40);
+    ctx.textAlign = 'left'; return;
+  }
+  frame++; requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
